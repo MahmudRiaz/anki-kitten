@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anki Kitten: a pixel cat for your Decks screen</title>
+<meta name="description" content="An Anki add-on with a pixel cat that lives on your Decks screen. Reviews earn coins, and coins buy food, outfits and furniture.">
+<meta property="og:title" content="Anki Kitten">
+<meta property="og:description" content="Your reviews feed a cat. A pixel cat for Anki's Decks screen.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mahmudriaz.github.io/anki-kitten/">
+<meta property="og:image" content="https://mahmudriaz.github.io/anki-kitten/in-anki.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try { const t = localStorage.getItem('kitten-light'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+<a class="skip" href="#install">Skip to download</a>
+
+<main>
+  <section class="floor" id="top" data-room="cozy">
+    <header class="wrap top">
+      <a class="name" href="#top"><canvas id="logo" width="30" height="26" aria-hidden="true"></canvas>Anki Kitten</a>
+      <nav aria-label="Page">
+        <a href="#dress">Outfits</a>
+        <a href="#feed">Reviews</a>
+        <a href="#room">Room</a>
+        <a href="#install">Download</a>
+      </nav>
+      <button class="btn small" id="light" type="button">Lights off</button>
+    </header>
+    <div class="wrap hero">
+      <h1>Your reviews feed a cat.</h1>
+      <p class="lead">Anki Kitten puts a pixel cat on your Decks screen. Reviews earn coins, and coins buy dinner, tiny hats and a cat tree with a view.</p>
+      <p class="acts"><a class="btn main" href="#install">Get Anki Kitten</a> <a class="btn" href="#dress">Dress a cat first</a></p>
+    </div>
+  </section>
+
+  <section class="floor" id="dress" data-room="blossom">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Make it your cat</h2>
+        <p>Pick a cat, open the wardrobe, get carried away. It’s the same wardrobe you get in Anki, in the same colours.</p>
+      </div>
+      <div class="studio">
+        <div class="box mirror">
+          <div class="glass"><canvas id="mirror" role="img" aria-label="The cat you are dressing"></canvas></div>
+          <div class="poses" id="poses" role="group" aria-label="Pose"></div>
+          <div class="acts tight"><button class="btn main" id="lucky" type="button">Surprise me</button><button class="btn" id="undress" type="button">Take it all off</button></div>
+        </div>
+        <div class="box wardrobe">
+          <div class="tabs" id="tabs" role="group" aria-label="Wardrobe"></div>
+          <div class="ways" id="ways" role="group" aria-label="Colour"></div>
+          <div class="grid" id="grid"></div>
+        </div>
+      </div>
+      <div class="sum">
+        <p class="count"><span id="count">Trillions</span> ways to dress a cat</p>
+        <p>You start with one orange tabby kitten. The other 25 cats and all 131 things to wear are bought with coins or earned by studying. The royal crown can’t be bought at all.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor" id="feed" data-room="mint">
+    <div class="wrap split">
+      <div class="intro">
+        <h2>Answer a card, fill the bowl</h2>
+        <p>Try one. In Anki the coins from your reviews add up, and you choose the meal yourself: 26 of them, from plain kibble to ramen.</p>
+        <p>Pressing Again pays too, so there is no reason to fib about what you remembered.</p>
+      </div>
+      <div class="box card" id="card" aria-live="polite">
+        <p class="q" id="q">What do you call a group of cats?</p>
+        <p class="a" id="a" hidden></p>
+        <div class="acts tight" id="cardbar"><button class="btn main" id="show" type="button">Show answer</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor" id="room" data-room="seaside">
+    <div class="wrap split wide">
+      <div class="intro">
+        <h2>Then do up the room</h2>
+        <p>There are six room styles, 16 pieces of furniture and 7 toys. Cats climb the tree, nap in the baskets and bat the yarn about. Try a style on this floor:</p>
+        <div class="styles" id="styles" role="group" aria-label="Room style"></div>
+      </div>
+      <figure class="box shot">
+        <img src="in-anki.png" width="1400" height="900" loading="lazy" alt="Anki’s Decks screen at night: the deck list hangs on a dark blue wall, and three pixel cats sit on the floor below it, one in a graduation cap.">
+        <figcaption>The Decks screen in Anki’s night mode, with sample decks. The calendar is the Review Heatmap add-on.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="floor" id="grow" data-room="cabin">
+    <div class="wrap">
+      <div class="intro">
+        <h2>It grows up while you study</h2>
+        <p>Good meals and time turn a kitten into a grand old cat. It takes months, like most things worth remembering.</p>
+      </div>
+      <ol class="ages" id="ages"></ol>
+      <div class="intro">
+        <h3>Please do feed it</h3>
+        <p>A cat that goes days without food gets sick, and if you see the warnings and still don’t feed it, it can die. It never dies while you’re away from Anki, and one number in the settings turns it off for good.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="floor" id="install" data-room="starry">
+    <div class="wrap split">
+      <div class="intro">
+        <h2>Let the cat in</h2>
+        <p class="acts"><a class="btn main big" id="download" href="anki_kitten.ankiaddon" download>Download Anki Kitten</a></p>
+        <p class="meta">Version 0.2.0, 175 KB. For Anki 24.11 or newer on a computer.</p>
+        <p>It only reads your review history. Your cards and schedule stay exactly as they are, and nothing is sent anywhere. Reviews from your phone count once they sync.</p>
+      </div>
+      <div class="box steps">
+        <h3>Installing it</h3>
+        <ol>
+          <li>Download the file.</li>
+          <li>In Anki, open <b>Tools</b>, then <b>Add-ons</b>, and press <b>Install from file…</b></li>
+          <li>Choose <b>anki_kitten.ankiaddon</b> and restart Anki.</li>
+        </ol>
+        <p>Mochi will be waiting on the Decks screen. You can rename it, of course.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><p class="wrap">Anki Kitten is a fan-made add-on and isn’t affiliated with Anki. Every cat on this page is drawn by the add-on itself. You can pet them.</p></footer>
+<script type="module" src="site.js"></script>
+</body>
+</html>
