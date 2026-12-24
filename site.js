@@ -51,7 +51,12 @@ const dressed = (coat, wear = {}, age = 'adult') => {
 // Everything that moves is the add-on's own code: CatSystem decides what cats do, RoomItems rolls the
 // yarn and swings the feather, Room draws it. A Floor only fits a Room to one section of the page.
 
-const scaleFor = (w) => (w >= 1700 ? 6 : w >= 1000 ? 5 : w >= 640 ? 4 : 3);
+// The height of one storey. Not innerHeight: on phones that changes while the address bar slides away.
+const ruler = el('div', { style: 'position:absolute;visibility:hidden;height:100vh;height:100svh' });
+document.body.append(ruler);
+const storey = () => ruler.offsetHeight;
+// Pixels per art pixel. The floor takes a bit more than a quarter of the storey.
+const scaleFor = (w) => Math.max(2, Math.min(w >= 1700 ? 6 : w >= 1000 ? 5 : w >= 640 ? 4 : storey() < 700 ? 2 : 3, Math.round(storey() / 185)));
 const PAD = 12;
 
 class FloorRoom extends Room {
@@ -69,11 +74,11 @@ class FloorRoom extends Room {
     const { section, deep } = this;
     if (!section) return;
     const S = scaleFor(innerWidth);
-    section.style.setProperty('--deep', `${(deep + 24) * S}px`); // floor and wall panelling stay free of text
+    section.style.setProperty('--deep', `${deep * S}px`);
     const box = section.getBoundingClientRect();
     const W = Math.ceil(box.width / S);
     const H = Math.ceil(box.height / S);
-    this.rects = [...section.querySelectorAll('.box, .intro, .hero > *, .top, .sum, .ages')].map((e) => {
+    this.rects = [...section.querySelectorAll('.box, .intro, .hero > *, .top, .ages')].map((e) => {
       const r = e.getBoundingClientRect();
       return { left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top };
     });
@@ -326,7 +331,7 @@ let mirrorClock = 0;
 function drawMirror() {
   const c = $('mirror');
   const box = c.parentElement;
-  const S = box.clientWidth < 380 ? 6 : 8;
+  const S = Math.max(3, Math.min(8, Math.floor(box.clientWidth / 48), Math.floor(box.clientHeight / 46)));
   const W = Math.ceil(box.clientWidth / S) + 1;
   const H = Math.ceil(box.clientHeight / S);
   const night = dark();
@@ -354,7 +359,7 @@ const ageCanvases = AGES.map(([age, name], i) => {
   return [age, c, i];
 });
 function drawAges(t) {
-  const S = innerWidth < 640 ? 1.75 : innerWidth < 1000 ? 3 : 5;
+  const S = innerWidth < 640 ? 1.75 : Math.max(2, Math.min(innerWidth < 1000 ? 3 : 5, Math.floor(storey() / 175)));
   for (const [age, c, i] of ageCanvases) {
     if (c.S !== S) {
       c.S = S;
@@ -472,6 +477,78 @@ changed(false);
 relight();
 new ResizeObserver(drawMirror).observe($('mirror').parentElement);
 addEventListener('resize', () => drawAges(0));
+
+// ---------------------------------------------------------------- one storey at a time
+
+const storeys = allFloors.map((f) => f.section);
+const NAMES = { top: 'Start', dress: 'Outfits', feed: 'Reviews', room: 'Room', grow: 'Growing up', install: 'Download' };
+const steps = storeys.map((s) => {
+  const a = el('a', { href: `#${s.id}`, title: NAMES[s.id] }, el('i'));
+  a.setAttribute('aria-label', NAMES[s.id]);
+  $('stairs').append(a);
+  return a;
+});
+const here = () => storeys.reduce((best, s, i) => (Math.abs(s.getBoundingClientRect().top) < Math.abs(storeys[best].getBoundingClientRect().top) ? i : best), 0);
+const mark = () => steps.forEach((a, i) => (i === here() ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+addEventListener('scroll', mark, { passive: true });
+mark();
+
+/** Pages only when every storey really fits; otherwise the page scrolls as usual and nothing is cut off. */
+const paged = () => root.classList.contains('paged');
+function fit() {
+  root.classList.toggle('paged', storeys.every((s) => s.offsetHeight <= storey() + 1));
+}
+new ResizeObserver(fit).observe(document.querySelector('main'));
+document.fonts.ready.then(fit);
+fit();
+
+let busyUntil = 0;
+let goal = 0;
+function go(to) {
+  const now = performance.now();
+  goal = Math.max(0, Math.min(storeys.length - 1, to));
+  if (goal === here()) return;
+  busyUntil = now + 750;
+  storeys[goal].scrollIntoView({ behavior: still.matches ? 'instant' : 'smooth' });
+}
+
+// One swipe or one click of the wheel is one storey, however hard it was and however long a trackpad keeps gliding.
+let lastWheel = 0;
+let lastSize = 0;
+let used = false;
+let pushed = 0;
+addEventListener('wheel', (e) => {
+  if (!paged() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1);
+  const now = performance.now();
+  const size = Math.abs(d);
+  const fresh = now - lastWheel > 160 || (now > busyUntil && (size > lastSize * 1.6 + 8 || (size >= 100 && size >= lastSize)));
+  lastWheel = now;
+  lastSize = size;
+  if (fresh) [used, pushed] = [now < busyUntil, 0];
+  // The wardrobe scrolls by itself. At its end, only a new swipe leaves the storey.
+  const list = e.target.closest?.('.grid');
+  if (list && list.scrollHeight > list.clientHeight + 1) {
+    const room = d > 0 ? list.scrollTop + list.clientHeight < list.scrollHeight - 1 : list.scrollTop > 0;
+    if (room) { used = true; return; }
+  }
+  e.preventDefault();
+  pushed += d;
+  if (used || now < busyUntil || Math.abs(pushed) < 12) return;
+  used = true;
+  go(here() + Math.sign(pushed));
+}, { passive: false });
+
+addEventListener('keydown', (e) => {
+  if (!paged() || e.altKey || e.ctrlKey || e.metaKey) return;
+  const onControl = e.target.closest?.('a, button');
+  if (e.target.closest?.('.grid') && e.key.startsWith('Arrow')) return;
+  const at = performance.now() < busyUntil ? goal : here();
+  const to = { ArrowDown: at + 1, PageDown: at + 1, ArrowUp: at - 1, PageUp: at - 1, Home: 0, End: storeys.length - 1, ' ': onControl ? null : at + (e.shiftKey ? -1 : 1) }[e.key];
+  if (to == null) return;
+  e.preventDefault();
+  go(to);
+});
 
 // Only what is on screen moves.
 const seen = new Set();
