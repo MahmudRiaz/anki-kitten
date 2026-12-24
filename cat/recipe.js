@@ -1,9 +1,19 @@
 // From save data to a pixel engine recipe, and small pictures for the panels.
 import '../engine/items/index.js';
 import { CX, GROUND, get } from '../engine/engine.js';
+import { registerExtra } from '../engine/extra.js';
 import { frameCanvas } from '../engine/browser.js';
 
 export const SLOTS = ['head', 'face', 'neck', 'torso', 'back', 'feet'];
+
+/** Items that came from the web page bring their own drawing. */
+export const learnItems = (catalog) => catalog.forEach((item) => {
+  try {
+    if (item.art) registerExtra(item);
+  } catch (err) {
+    console.error(`Anki Kitten: ${item.id} can not be drawn`, err);
+  }
+});
 
 export const coatOf = (look) => {
   const id = `cat_${look?.breed}`;
