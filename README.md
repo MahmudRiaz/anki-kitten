@@ -15,6 +15,6 @@ A free Anki add-on with a pixel cat that lives on your Decks screen. Reviews ear
 Deck Cat only reads your review history. It never changes your cards or schedule, and never sends them anywhere.
 New cats arrive in the shop over the internet: each copy fetches the list (`new.json`) from this page once a day. It also downloads tiny [counter files](https://github.com/MahmudRiaz/anki-kitten/releases), each one once.
 Their download numbers show how many people still use it, about how many days a week they study, and which items they have. No name or ID is sent, and you can turn it off in the "Earn coins" card.
-It is a fan-made add-on and isn't affiliated with Anki.
+It is a fan-made add-on and isn't affiliated with Anki. Licence: [GNU AGPL, version 3](LICENSE).
 
 Found a bug, or want a cat that isn't here yet? [Open an issue](https://github.com/MahmudRiaz/anki-kitten/issues).
