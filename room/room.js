@@ -4,6 +4,7 @@ import { BOWL } from './art.js';
 import { paintRoom } from './backdrop.js';
 
 const FALLBACK = { wall: '#a8dccb', floor: '#eec28d', trim: '#fff6e6', rug: '#d9546e', pattern: 'paws' };
+const MAX_REST = 0.5; // seconds
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class Room {
@@ -18,13 +19,17 @@ export class Room {
     this.affordances = new Set();
     this.tickers = new Set();
     this.resizers = new Set();
-    this.painters = new Set(); // fn(push): push(depth, draw) for everything that stands in the room
+    // fn(push): push(depth, draw, ...looks) for everything that stands in the room. `looks` is all that decides
+    // the picture (images, places): while it stays the same nothing is drawn. Without it, every frame is drawn.
+    this.painters = new Set();
+    this.rests = new Set(); // fn() → seconds until something changes by itself, 0 = it is moving
     this.isClear = () => true; // set by main.js from Layout
     this.themes = {};
     this.themeId = 'cozy';
     this.dark = false;
     this.strip = 0;
     this.bowl = { x: 0, y: 0, busy: 0 }; // busy: how many cats show their own dish here
+    canvas.addEventListener('contextrestored', () => this.#paintBack());
     this.resize();
   }
 
@@ -129,6 +134,8 @@ export class Room {
       rug: { x: W >> 1, y: horizon + Math.round(depth * 0.56), rx: Math.round(Math.min(W * 0.3, 92)), ry },
       lights: !this.strip,
     });
+    this.shown = null;
+    this.wake();
   }
 
   shadow(x, y, w) {
@@ -139,19 +146,24 @@ export class Room {
   }
 
   render() {
-    const { g } = this;
-    g.drawImage(this.back, 0, 0);
+    const { g, bowl } = this;
     const list = [];
-    const push = (depth, draw) => list.push([depth, draw]);
-    if (!this.bowl.busy) {
-      push(this.bowl.y, () => {
-        this.shadow(this.bowl.x, this.bowl.y, 9);
-        g.drawImage(BOWL, this.bowl.x - 11, this.bowl.y - 11);
-      });
+    const push = (depth, draw, ...looks) => list.push([depth, draw, looks.length ? looks : [NaN]]); // NaN is never the same
+    if (!bowl.busy) {
+      push(bowl.y, () => {
+        this.shadow(bowl.x, bowl.y, 9);
+        g.drawImage(BOWL, bowl.x - 11, bowl.y - 11);
+      }, BOWL, bowl.x, bowl.y);
     }
     for (const fn of this.painters) fn(push, g);
     list.sort((a, b) => a[0] - b[0]);
+    // Every new picture makes the browser and Anki repaint the whole window, however little of it changed.
+    const looks = list.flatMap((l) => l[2]);
+    if (looks.length === this.shown?.length && looks.every((v, i) => v === this.shown[i])) return;
+    this.shown = looks;
+    g.drawImage(this.back, 0, 0);
     for (const [, draw] of list) draw(g);
+    this.frames = (this.frames || 0) + 1;
   }
 
   /** No space beside the deck list: the cats live in the bottom `px` pixels. 0 = whole window. */
@@ -175,26 +187,55 @@ export class Room {
   }
 
   start() {
-    if (this.raf) return;
-    let last = performance.now();
+    if (this.running) return;
+    this.running = true;
+    this.last = performance.now();
     this.t ??= 0;
-    const frame = (now) => {
-      this.raf = requestAnimationFrame(frame);
-      const elapsed = now - last;
-      // The slack stops jitter from skipping every other frame.
-      if (elapsed < 1000 / (this.calm ? this.sleepFps : this.maxFps) - 3) return;
-      last = now;
-      const dt = Math.min(elapsed / 1000, 0.15);
-      this.t += dt;
-      for (const fn of this.tickers) fn(dt, this.t);
-      this.render();
-      this.frames = (this.frames || 0) + 1;
-    };
-    this.raf = requestAnimationFrame(frame);
+    this.#next(0);
   }
 
   stop() {
+    this.running = false;
+    clearTimeout(this.timer);
     cancelAnimationFrame(this.raf);
     this.raf = 0;
+  }
+
+  /** Something changed from outside: don't sleep until the next planned frame. */
+  wake() {
+    if (this.running && this.rest) this.#next(0);
+  }
+
+  get #gap() {
+    return 1000 / (this.calm ? this.sleepFps : this.maxFps);
+  }
+
+  /** Plan the next frame: at the usual rate while something moves, otherwise when the next change is due. */
+  #next(rest) {
+    this.rest = rest;
+    clearTimeout(this.timer);
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    const since = performance.now() - this.last;
+    if (rest * 1000 > this.#gap) this.timer = setTimeout(() => this.#frame(performance.now()), rest * 1000 + 2 - since);
+    // Wake up just before the screen refresh it is meant for, so steps stay even.
+    else this.timer = setTimeout(() => this.#await(), this.#gap - 12 - since);
+  }
+
+  #await() {
+    this.raf = requestAnimationFrame((now) => {
+      // The slack stops jitter from skipping every other frame.
+      if (now - this.last < this.#gap - 3) this.#await();
+      else this.#frame(now);
+    });
+  }
+
+  #frame(now) {
+    const dt = Math.min((now - this.last) / 1000, this.rest + 0.15);
+    this.last = now;
+    this.t += dt;
+    for (const fn of this.tickers) fn(dt, this.t);
+    this.render();
+    if (this.running) this.#next(this.rests.size ? Math.min(MAX_REST, ...[...this.rests].map((fn) => fn())) : 0);
   }
 }

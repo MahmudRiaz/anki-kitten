@@ -11,7 +11,7 @@ export const learnItems = (catalog) => catalog.forEach((item) => {
   try {
     if (item.art) registerExtra(item);
   } catch (err) {
-    console.error(`Anki Kitten: ${item.id} can not be drawn`, err);
+    console.error(`Deck Cat: ${item.id} can not be drawn`, err);
   }
 });
 

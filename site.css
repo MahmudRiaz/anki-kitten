@@ -137,8 +137,6 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 #install .btn.big { font-size: clamp(22px, min(2.6vw, 3.8svh), 32px); padding: 11px 24px 15px; }
 .fine { margin-top: 12px; padding-top: 12px; border-top: 4px solid var(--line); font-size: 15px; color: var(--soft); }
 
-.phone { display: none; }
-
 /* One paw for every storey, at the right edge */
 .stairs { position: fixed; z-index: 5; right: 10px; top: 50%; transform: translateY(-50%); display: grid; }
 .stairs a { display: grid; place-items: center; width: 32px; height: 34px; }
@@ -148,6 +146,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .stairs :focus-visible { outline-offset: -3px; }
 
 @media (max-height: 720px) {
+  #install .intro p:last-child { background: var(--wall); box-shadow: 0 0 0 5px var(--wall); } /* it reaches the rail here */
   .shot figcaption { display: none; }
   .shot { width: min(100%, (var(--free) - 16px) * 1.5556); }
   .styles button { font-size: 15px; padding-inline: 8px; }
@@ -159,44 +158,34 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   .studio .count { display: none; }
   .studio .box { height: clamp(270px, var(--free) - 172px, 620px); }
 }
-@media (max-width: 760px) {
-  body { font-size: clamp(14.5px, 2.2svh, 17px); line-height: 1.45; }
-  .wrap { width: calc(100% - 32px); }
-  .menu, .stairs, .shot figcaption, .more { display: none; }
-  .name { font-size: 24px; }
-  .btn { font-size: 19px; min-height: 44px; padding: 7px 14px 10px; }
-  .split, .split.wide, .pair, .studio { grid-template-columns: minmax(0, 1fr); gap: clamp(12px, 2.4svh, 24px); }
-  .shot { justify-self: center; width: min(100%, 36svh); }
-  /* The dressing room: mirror on top, everything else in rows that slide sideways */
-  .studio .box { height: auto; }
-  .studio .intro p { display: none; }
-  .glass { flex: none; height: clamp(96px, 19svh, 260px); }
-  .mirror .acts { display: none; }
-  .mirror .poses { padding: 8px; }
-  .wardrobe { padding: 8px; gap: 8px; }
-  .poses, .tabs, .ways { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .tabs button, .poses button { flex: none; }
-  .ways { min-height: 40px; }
-  .ways button { width: 38px; height: 38px; flex: none; }
-  .grid { flex: none; display: flex; overflow-x: auto; overflow-y: hidden; }
-  .grid button { flex: none; width: 96px; font-size: 14px; }
-  .grid canvas { width: 78px; height: 78px; }
-  .styles button { font-size: 15px; padding-inline: 8px; }
-  .card { padding-inline: 18px; min-height: 0; }
-  .card .q { font-size: 21px; }
-  .card .a { font-size: 17px; padding-top: 10px; }
-  .steps { padding-inline: 16px; }
-  .fine { font-size: 13.5px; }
-  .steps h3, .steps ol { display: none; }
-  .phone { display: block; }
-  #install p { font-size: 14px; line-height: 1.4; }
-  #install .split { gap: 12px; }
-  #install .steps { padding-block: 10px; }
-  #install .fine { margin-top: 7px; padding-top: 7px; }
-  .ages li { font-size: 18px; }
+
+/* ---------- the small page ---------- */
+/* site.js sets .small when the storeys wouldn't fit: phones, and small or low windows. */
+.small-only, .touch-only { display: none; }
+.small .small-only { display: block; }
+.small .acts.small-only { display: flex; }
+.small :is(.big-only, .menu, .stairs, .floor:not(#top)) { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .touch-only { display: inline-block; }
+  .mouse-only { display: none; }
 }
-@media (max-width: 760px) and (max-height: 700px) {
-  .mirror .poses { display: none; }
-  .glass { height: clamp(76px, 16svh, 120px); }
+.small .wrap { width: calc(100% - 32px); }
+.small #top { padding-top: clamp(24px, 6svh, 46px); }
+.small .hero { padding-right: 0; gap: clamp(8px, 2.2svh, 20px); }
+.small .name { font-size: 24px; }
+.small h1 { font-size: clamp(28px, min(12vw, 10svh), 64px); max-width: none; }
+.small .lead { font-size: clamp(15px, 2.6svh, 19px); }
+.small .btn { font-size: 18px; min-height: 44px; padding: 8px 11px 11px; }
+.small .acts { gap: 6px; }
+.tiny { font-size: 13.5px; line-height: 1.4; max-width: 90ch; color: var(--soft); }
+@media (max-height: 560px) {
+  .small #top { padding-top: 16px; }
+  .small .name canvas { width: 45px; height: 39px; }
+  .small .hero { gap: 7px; }
+  .tiny { font-size: 13px; line-height: 1.35; }
+}
+@media (max-height: 420px) {
+  .small .lead { display: none; }
+  .tiny { max-width: 76ch; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

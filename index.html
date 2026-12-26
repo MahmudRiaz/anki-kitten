@@ -3,19 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anki Kitten: a pixel cat for your Decks screen</title>
-<meta name="description" content="An Anki add-on with a pixel cat that lives on your Decks screen. Reviews earn coins, and coins buy food, outfits and furniture.">
-<meta property="og:title" content="Anki Kitten">
-<meta property="og:description" content="Your reviews feed a cat. A pixel cat for Anki's Decks screen.">
+<title>Deck Cat: a kitten that grows up as you review (Anki add-on)</title>
+<meta name="description" content="A free Anki add-on that puts a pixel cat on your Decks screen. Reviews earn coins for food, outfits and furniture, and your kitten grows up as you study.">
+<link rel="canonical" href="https://mahmudriaz.github.io/anki-kitten/">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:site_name" content="Deck Cat">
+<meta property="og:title" content="Deck Cat: a kitten that grows up as you review">
+<meta property="og:description" content="A free Anki add-on. Your reviews feed a pixel cat on the Decks screen. Dress one on the page.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mahmudriaz.github.io/anki-kitten/">
-<meta property="og:image" content="https://mahmudriaz.github.io/anki-kitten/in-anki.png">
+<meta property="og:image" content="https://mahmudriaz.github.io/anki-kitten/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three pixel cats in a cosy room, under the words: Your reviews feed a cat.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="site.css">
-<script>try { const t = localStorage.getItem('kitten-light'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<script>if (innerWidth <= 760 || innerHeight < 560) document.documentElement.classList.add('small');
+try { const t = localStorage.getItem('kitten-light'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
 <a class="skip" href="#install">Skip to download</a>
@@ -23,7 +30,7 @@
 <main>
   <section class="floor" id="top" data-room="cozy">
     <header class="wrap top">
-      <a class="name" href="#top"><canvas id="logo" width="30" height="26" aria-hidden="true"></canvas>Anki Kitten</a>
+      <a class="name" href="#top"><canvas id="logo" width="30" height="26" aria-hidden="true"></canvas>Deck Cat</a>
       <nav class="menu" aria-label="Page">
         <a href="#dress">Outfits</a>
         <a href="#feed">Reviews</a>
@@ -34,8 +41,12 @@
     </header>
     <div class="wrap hero">
       <h1>Your reviews feed a cat.</h1>
-      <p class="lead">Anki Kitten puts a pixel cat on your Decks screen. Reviews earn coins, and coins buy dinner, tiny hats and a cat tree with a view.</p>
-      <p class="acts"><a class="btn main" href="#install">Get Anki Kitten</a> <a class="btn" href="#dress">Dress a cat first</a></p>
+      <p class="lead big-only">A free Anki add-on with a pixel cat for your Decks screen. Reviews earn coins for dinner and tiny hats, and it grows up as you study. It stays out of your reviews and never changes your cards.</p>
+      <p class="acts big-only"><a class="btn main" id="get" href="#install">Download free</a> <a class="btn" href="#dress">Dress a cat first</a></p>
+      <!-- The page for phones and small windows: this storey only, with these instead -->
+      <p class="lead small-only">A free Anki add-on. Reviews earn coins to feed and dress a pixel cat, and it grows up as you study. <a href="in-anki.png">See it in Anki</a></p>
+      <p class="acts small-only"><button class="btn main touch-only" id="send" type="button">Send to my computer</button><a class="btn main mouse-only" href="deck_cat.ankiaddon" download>Download</a> <button class="btn" id="dressup" type="button">New outfit</button></p>
+      <p class="tiny small-only"><span class="touch-only">Add-ons only work in Anki on a computer.</span> <span class="mouse-only">In Anki: Tools, Add-ons, Install from file…</span> New cats arrive online. Anonymous counters show how often people study and which items they have. You can turn them off. Fan-made, not affiliated with Anki.</p>
     </div>
   </section>
 
@@ -66,7 +77,7 @@
       <div class="intro">
         <h2>Answer a card, fill the bowl</h2>
         <p>Try one. In Anki the coins from your reviews add up, and you choose the meal yourself: 26 of them, from plain kibble to ramen.</p>
-        <p class="more">Pressing Again pays too, so there is no reason to fib about what you remembered.</p>
+        <p>Pressing Again pays too, so there is no reason to fib about what you remembered.</p>
       </div>
       <div class="box card" id="card" aria-live="polite">
         <p class="q" id="q">What do you call a group of cats?</p>
@@ -85,7 +96,7 @@
       </div>
       <figure class="box shot">
         <img src="in-anki.png" width="1400" height="900" loading="lazy" alt="Anki’s Decks screen at night: the deck list hangs on a dark blue wall, and three pixel cats sit on the floor below it, one in a graduation cap.">
-        <figcaption>The Decks screen in Anki, with sample decks and the Review Heatmap add-on.</figcaption>
+        <figcaption>The Decks screen in Anki, with sample decks.</figcaption>
       </figure>
     </div>
   </section>
@@ -110,21 +121,20 @@
     <div class="wrap split">
       <div class="intro">
         <h2>Let the cat in</h2>
-        <p class="acts"><a class="btn main big" id="download" href="anki_kitten.ankiaddon" download>Download Anki Kitten</a></p>
-        <p class="meta">Version 0.3.0, 180 KB. For Anki 24.11 or newer on a computer.</p>
-        <p>It only reads your review history. Your cards stay as they are, and nothing about you or your studying is sent. <span class="more">Phone reviews count once they sync.</span></p>
-        <p>Once a day it looks here for new cats. It also adds 1 to a weekly and a monthly user counter, with no name or ID. You can turn that off.</p>
+        <p class="acts"><a class="btn main big" id="download" href="deck_cat.ankiaddon" download>Download Deck Cat</a></p>
+        <p class="meta">Version 0.4.0, 188 KB. For Anki 24.11 or newer on a computer.</p>
+        <p>It only reads your review history. Your cards stay as they are and are never sent to me. Phone reviews count once they sync.</p>
+        <p>New cats arrive in your shop over the internet. It also counts who still uses it, how many days a week they study and which items they have, without a name or ID. It tells you first, and you can turn it off.</p>
       </div>
       <div class="box steps">
         <h3>Installing it</h3>
         <ol>
           <li>Download the file.</li>
           <li>In Anki, open <b>Tools</b>, then <b>Add-ons</b>, and press <b>Install from file…</b></li>
-          <li>Choose <b>anki_kitten.ankiaddon</b> and restart Anki.</li>
+          <li>Choose <b>deck_cat.ankiaddon</b> and restart Anki.</li>
         </ol>
-        <p class="more">Mochi will be waiting on the Decks screen. You can rename it, of course.</p>
-        <p class="phone">On your computer: download it, then in Anki choose <b>Tools</b>, <b>Add-ons</b>, <b>Install from file…</b></p>
-        <p class="fine">A fan-made add-on, not affiliated with Anki. <span class="more">The add-on itself draws every cat on this page. You can pet them.</span></p>
+        <p>Shay the orange tabby will be waiting on the Decks screen. You can rename them, of course.</p>
+        <p class="fine">Found a bug, or want a cat that isn’t here yet? <a href="https://github.com/MahmudRiaz/anki-kitten/issues">Tell me on GitHub</a>. Fan-made, not affiliated with Anki.</p>
       </div>
     </div>
   </section>

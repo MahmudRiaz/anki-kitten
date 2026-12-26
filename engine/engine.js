@@ -53,7 +53,7 @@ export function draw(recipe, { pose = 'sit', frame = 0, props = {} } = {}) {
   return { buf: out, X };
 }
 
-const cache = new Map(), MAX = 1500;
+const cache = new Map(), MAX = 200; // 30 KB each; browser.js keeps the finished canvases
 export const frameKey = (recipe, { pose = 'sit', frame = 0, props, facing } = {}) => JSON.stringify([revision(), recipe, pose, POSES[pose] ? ((Math.floor(+frame || 0) % POSES[pose].frames) + POSES[pose].frames) % POSES[pose].frames : 0, props || 0, facing === 'left' ? 1 : 0]);
 // recipe -> { width, height, pixels (RGBA bytes), anchors, view, frames, fps }. Finished frames are kept.
 export function render(recipe, opts = {}) {

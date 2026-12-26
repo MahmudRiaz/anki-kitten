@@ -28,6 +28,7 @@ const root = document.documentElement;
 const dark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches);
 
 const catalog = (await fetch('catalog.json').then((r) => r.json())).items;
+root.classList.remove('small'); // floors need their real size to start; fit() decides again before anything is painted
 const shop = new Map(catalog.map((i) => [i.id, i]));
 const themes = catalog.filter((i) => i.kind === 'theme');
 
@@ -56,7 +57,7 @@ const ruler = el('div', { style: 'position:absolute;visibility:hidden;height:100
 document.body.append(ruler);
 const storey = () => ruler.offsetHeight;
 // Pixels per art pixel. The floor takes a bit more than a quarter of the storey.
-const scaleFor = (w) => Math.max(2, Math.min(w >= 1700 ? 6 : w >= 1000 ? 5 : w >= 640 ? 4 : storey() < 700 ? 2 : 3, Math.round(storey() / 185)));
+const scaleFor = (w) => (storey() < 560 ? 2 : Math.min(w >= 1700 ? 6 : w >= 1000 ? 5 : w >= 640 ? 4 : 3, Math.round(storey() / 185)));
 const PAD = 12;
 
 class FloorRoom extends Room {
@@ -76,6 +77,7 @@ class FloorRoom extends Room {
     const S = scaleFor(innerWidth);
     section.style.setProperty('--deep', `${deep * S}px`);
     const box = section.getBoundingClientRect();
+    if (!box.width) return; // the small page hides this storey
     const W = Math.ceil(box.width / S);
     const H = Math.ceil(box.height / S);
     this.rects = [...section.querySelectorAll('.box, .intro, .hero > *, .top, .ages')].map((e) => {
@@ -198,7 +200,7 @@ export const floors = {
       { id: 'toy_yarn', u: 0.6, v: 0.85 },
     ],
     cats: [
-      { name: 'Mochi', look: YOURS, start: { u: 0, v: 0.55 } },
+      { name: 'Shay', look: YOURS, start: { u: 0, v: 0.55 } },
       { name: 'Bean', look: dressed('cat_black', { head: 'acc_frog' }, 'kitten'), start: { u: -0.32, v: 0.85 } },
       { name: 'Snow', look: dressed('cat_white', { neck: 'acc_blue_collar' }), start: { u: 0.8, v: 0.6, on: 'furn_tree', pose: 'loaf' } },
     ],
@@ -215,7 +217,7 @@ export const floors = {
     theme: 'mint', bowl: 0.12,
     things: [{ id: 'furn_cactus', u: -0.9, v: 0.1 }, { id: 'furn_aquarium', u: 0.8, v: 0.1, from: 640 }, { id: 'toy_ball', u: -0.4, v: 0.85 }],
     cats: [
-      { name: 'Mochi', look: YOURS, start: { u: -0.3, v: 0.6 } },
+      { name: 'Shay', look: YOURS, start: { u: -0.3, v: 0.6 } },
       { name: 'Chef', look: dressed('cat_siamese', { head: 'acc_chef', neck: 'acc_bandana' }), start: { u: 0.45, v: 0.2 } },
     ],
   }),
@@ -243,7 +245,7 @@ export const floors = {
     theme: 'starry', deep: 56, lights: true, bowl: -0.7,
     things: [{ id: 'furn_bed', u: 0.7, v: 0.3 }, { id: 'toy_laser', u: 0.05, v: 0.75, from: 640 }, { id: 'toy_yarn', u: -0.1, v: 0.9 }],
     cats: [
-      { name: 'Mochi', look: YOURS, start: { u: -0.45, v: 0.4 } },
+      { name: 'Shay', look: YOURS, start: { u: -0.45, v: 0.4 } },
       { name: 'Star', look: dressed('cat_starry', { torso: 'acc_pyjamas' }, 'kitten'), start: { u: 0.2, v: 0.6 } },
       { name: 'Peach', look: dressed('cat_persian', { back: 'acc_star_cape' }), start: { u: 0.7, v: 0.4, on: 'furn_bed', pose: 'sleep' } },
     ],
@@ -331,6 +333,7 @@ let mirrorClock = 0;
 function drawMirror() {
   const c = $('mirror');
   const box = c.parentElement;
+  if (!box.clientHeight) return;
   const S = Math.max(3, Math.min(8, Math.floor(box.clientWidth / 48), Math.floor(box.clientHeight / 46)));
   const W = Math.ceil(box.clientWidth / S) + 1;
   const H = Math.ceil(box.clientHeight / S);
@@ -382,7 +385,7 @@ function changed(wardrobe = true) {
   if (wardrobe) allFloors.forEach((f) => f.sync());
 }
 
-$('lucky').onclick = () => {
+function surprise() {
   mine.coat = pick(list('breed')).id;
   mine.wear = {};
   for (const slot of SLOTS) {
@@ -392,7 +395,11 @@ $('lucky').onclick = () => {
   }
   if (!Object.keys(mine.wear).length) mine.wear = { head: { id: 'acc_frog' } };
   changed();
-};
+}
+$('lucky').onclick = surprise;
+// The button at the top starts the download and goes on to the steps. Tablets only get the steps.
+$('get').onclick = () => { if (matchMedia('(hover: hover)').matches) $('download').click(); };
+$('dressup').onclick = () => { surprise(); floors.top.cats.hearts('Shay', 2); };
 $('undress').onclick = () => { mine.wear = {}; changed(); };
 $('count').textContent = (countCombinations().outfits * BigInt(list('breed').length)).toLocaleString('en-US');
 
@@ -432,7 +439,7 @@ function serve(grade) {
   cardBar(next);
   next.focus({ preventScroll: true });
   const { cats } = floors.feed;
-  cats.feed('Mochi', { id }).then(() => cats.hearts('Mochi', 2));
+  cats.feed('Shay', { id }).then(() => cats.hearts('Shay', 2));
 }
 $('show').onclick = answer;
 
@@ -493,14 +500,36 @@ const mark = () => steps.forEach((a, i) => (i === here() ? a.setAttribute('aria-
 addEventListener('scroll', mark, { passive: true });
 mark();
 
-/** Pages only when every storey really fits; otherwise the page scrolls as usual and nothing is cut off. */
+/** The storeys if they all fit this window, otherwise the small page: one storey, made for phones and small windows. */
 const paged = () => root.classList.contains('paged');
 function fit() {
-  root.classList.toggle('paged', storeys.every((s) => s.offsetHeight <= storey() + 1));
+  const at = here();
+  const was = root.classList.contains('small');
+  root.classList.remove('small');
+  allFloors.forEach((f) => f.room.resize());
+  const small = innerWidth <= 760 || storeys.some((s) => s.offsetHeight > storey() + 1);
+  root.classList.toggle('small', small);
+  root.classList.toggle('paged', !small);
+  if (small !== was) scrollTo({ top: small ? 0 : storeys[at].offsetTop, behavior: 'instant' });
+  if (small) floors.top.room.resize();
+  mark();
 }
-new ResizeObserver(fit).observe(document.querySelector('main'));
+addEventListener('resize', fit);
 document.fonts.ready.then(fit);
 fit();
+if (location.hash && paged()) document.querySelector(location.hash)?.scrollIntoView({ behavior: 'instant' });
+
+// Phones can't run add-ons, so there the page offers to pass itself on.
+$('send').onclick = async () => {
+  const url = 'https://mahmudriaz.github.io/anki-kitten/';
+  try {
+    if (navigator.share) return void (await navigator.share({ title: 'Deck Cat: a kitten that grows up as you review', url }));
+    await navigator.clipboard.writeText(url);
+    $('send').textContent = 'Link copied';
+  } catch (e) {
+    if (e.name !== 'AbortError') $('send').textContent = 'mahmudriaz.github.io/anki-kitten';
+  }
+};
 
 let busyUntil = 0;
 let goal = 0;

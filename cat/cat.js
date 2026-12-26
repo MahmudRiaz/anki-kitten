@@ -139,6 +139,15 @@ export class Cat {
     return true;
   }
 
+  /** Seconds until it looks or does something different. 0 = it is moving. */
+  rest() {
+    const s = this.steps[0];
+    if (!this.pause && (!s?.pose || s.left === undefined || s.tick)) return 0;
+    const { fps } = POSES[this.pose] ?? POSES.sit;
+    const next = this.sys.still ? Infinity : (Math.floor(this.clock * fps) + 1) / fps - this.clock;
+    return Math.min(next, (this.pause ?? s).left);
+  }
+
   /** Purr for a moment, then go on. */
   petted() {
     if (this.air || this.pose === 'eat') return;
@@ -160,11 +169,15 @@ export class Cat {
     });
   }
 
-  paint(g, room) {
-    const x = Math.round(this.x);
-    const y = Math.round(this.y - this.z);
-    if (!this.on) room.shadow(x, this.y, Math.round((FRONT.has(this.pose) ? 9 : 13) * (this.stage === 'kitten' ? 0.7 : 1) * clamp(1 - this.z / 80, 0.5, 1)));
-    g.drawImage(this.frame(), x - CX, y - GROUND);
+  /** Everything paint() depends on: the picture, where it goes, and its shadow. */
+  look() {
+    const shade = this.on ? 0 : Math.round((FRONT.has(this.pose) ? 9 : 13) * (this.stage === 'kitten' ? 0.7 : 1) * clamp(1 - this.z / 80, 0.5, 1));
+    return [this.frame(), Math.round(this.x), Math.round(this.y - this.z), Math.round(this.y), shade];
+  }
+
+  paint(g, room, [img, x, y, floor, shade]) {
+    if (shade) room.shadow(x, floor, shade);
+    g.drawImage(img, x - CX, y - GROUND);
   }
 
   /** Is this art pixel on the cat? A little generous, so a moving cat is easy to pet. */

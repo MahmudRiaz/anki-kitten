@@ -3,7 +3,7 @@
 // All canvases of one piece have the same size; the middle of the bottom row is where it touches
 // the floor. `front` is drawn over a cat that sits in it. `seat` is [right, up] from that point.
 // use: 'sleep' | 'perch' | 'look' | 'play'. play: 'roll' | 'dart' | 'swing' | 'scratch' | 'sit'.
-import { hex, ramp } from '../engine/core/pixels.js';
+import { hex, ramp, splitTone } from '../engine/core/pixels.js';
 
 const O = 0x4a2a35;
 
@@ -419,6 +419,32 @@ export const ART = {
   },
 };
 
+/**
+ * A piece from the web page (site/new.json, explained in docs/online.md): the picture is rows of letters, each letter
+ * a colour, and what cats do with it is chosen by name. online.py has checked it. One pixel is added for the outline.
+ */
+function drawn({ art, mount }, night) {
+  const colors = { ...art.colors, ...(night ? art.night : null) };
+  const key = {};
+  for (const [letter, paint] of Object.entries(art.key)) {
+    const [name, tone] = splitTone(paint);
+    key[letter] = ramp(hex(colors[name]))[tone];
+  }
+  const picture = (rows) => {
+    const l = new Layer(rows[0].length + 2, rows.length + 2).stamp(rows, 1, 1, key);
+    return (art.outline === false ? l : l.outline(art.outline ? hex(art.outline) : O)).canvas();
+  };
+  const frames = art.frames?.map(picture);
+  const { flat, use, play, seat, beside, bounce, fps } = art;
+  const back = frames?.[0] ?? picture(art.grid);
+  return {
+    back, frames, fps, flat, use, play, seat, beside, bounce,
+    front: art.front && picture(art.front),
+    half: art.half ?? (flat || mount === 'wall' ? 0 : Math.round(back.width * 0.4)),
+    glow: night ? art.glow : 0,
+  };
+}
+
 /** Something for an item this version has no picture for. */
 const UNKNOWN = () => one(new Layer(20, 20).rect(2, 4, 16, 14, 0xc9b8a4).rect(2, 4, 16, 2, 0xe6d9c8).outline());
 
@@ -428,8 +454,13 @@ export function artOf(item, night) {
   const key = `${item.id} ${night ? 1 : 0}`;
   let a = cache.get(key);
   if (!a) {
-    if (!ART[item.model]) console.warn('Anki Kitten: no picture for', item.id);
-    cache.set(key, (a = (ART[item.model] ?? UNKNOWN)(night, item.colors)));
+    try {
+      a = item.art ? drawn(item, night) : ART[item.model](night, item.colors);
+    } catch (err) {
+      console.warn('Deck Cat: no picture for', item.id, err);
+      a = UNKNOWN();
+    }
+    cache.set(key, a);
     a.w = a.back.width;
     a.h = a.back.height;
   }

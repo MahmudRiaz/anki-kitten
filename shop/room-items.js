@@ -16,6 +16,7 @@ export class RoomItems {
     const themes = app.catalog.filter((i) => i.kind === 'theme');
     this.room.registerThemes(Object.fromEntries(themes.map((i) => [i.themeId, i])));
     this.room.painters.add((push) => this.#paint(push));
+    this.room.rests.add(() => this.#rest());
     this.offResize = this.room.onResize(() => this.entries.forEach((e) => this.#position(e)));
     if (app.cats) app.cats.solids = () => this.#solids();
   }
@@ -72,6 +73,7 @@ export class RoomItems {
   #remove(e) {
     e.remove?.();
     this.entries.delete(e.uid);
+    this.room.wake();
   }
 
   move(e, u, v, rot = e.rot) {
@@ -81,6 +83,7 @@ export class RoomItems {
 
   #position(e) {
     Object.assign(e, this.toRoom(e.item, e.u, e.v));
+    this.room.wake();
   }
 
   // ---------------------------------------------------------------- places
@@ -220,12 +223,25 @@ export class RoomItems {
     this.t = (this.t ?? 0) + dt;
   }
 
+  /** Seconds until a piece looks different. 0 = something moves. */
+  #rest() {
+    let rest = Infinity;
+    for (const e of this.entries.values()) {
+      if (e.vx || e.z || e.vz || e.dart !== undefined || e.excited) return 0;
+      const { frames, play, fps = 4 } = this.art(e);
+      if (!frames || play === 'roll' || play === 'swing' || this.app.cats?.still) continue;
+      const t = this.t ?? 0;
+      rest = Math.min(rest, (Math.floor(t * fps) + 1) / fps - t);
+    }
+    return rest;
+  }
+
   #frame(e, art) {
     if (!art.frames) return art.back;
     const n = art.frames.length;
     const still = this.app.cats?.still;
     if (art.play === 'roll') return art.frames[Math.abs(Math.floor(e.spin / 5)) % n];
-    if (art.play === 'swing') return art.frames[e.excited > 0 && !still ? Math.floor(this.t * 14) % n : 2];
+    if (art.play === 'swing') return art.frames[e.excited > 0 && !still ? Math.floor(this.t * 14) % n : Math.min(2, n - 1)];
     return art.frames[still ? 0 : Math.floor((this.t ?? 0) * (art.fps ?? 4)) % n];
   }
 
@@ -242,11 +258,13 @@ export class RoomItems {
         g.restore();
       };
       const wall = e.item.mount === 'wall';
+      const img = this.#frame(e, art);
+      const looks = [img, x, y, e.y, flipped(e.rot)];
       push(wall ? -1e4 : art.flat ? -1e3 + e.y : e.y, (g) => {
         if (art.half) this.room.shadow(x, e.y, art.half);
-        put(g, this.#frame(e, art));
-      });
-      if (art.front) push(e.y + 1, (g) => put(g, art.front));
+        put(g, img);
+      }, ...looks);
+      if (art.front) push(e.y + 1, (g) => put(g, art.front), ...looks);
       if (art.glow) {
         push(9e5, (g) => {
           for (const [r, a] of [[40, 0.07], [28, 0.09], [17, 0.12]]) {
@@ -256,7 +274,7 @@ export class RoomItems {
               g.fillRect(x - w, y - art.glow + j, w * 2, 1);
             }
           }
-        });
+        }, ...looks);
       }
     }
   }

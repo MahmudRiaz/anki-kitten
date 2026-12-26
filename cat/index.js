@@ -32,6 +32,7 @@ export class CatSystem {
     motion?.addEventListener('change', (e) => (this.still = e.matches));
     room.painters.add((push) => this.#paint(push));
     room.onResize((was) => this.#resized(was));
+    room.rests.add(() => (this.fx.length ? 0 : Math.min(this.minute, ...this.list.map((c) => c.rest()))));
   }
 
   // -------------------------------------------------------------- contract
@@ -47,6 +48,7 @@ export class CatSystem {
       else this.#add(data);
     }
     this.activeId = view.activeCatId;
+    this.room.wake();
   }
 
   #add(data) {
@@ -94,6 +96,7 @@ export class CatSystem {
       const timer = setTimeout(resolve, 20000 + 6000 * cat.meals.length);
       cat.meals.push({ id: foodId(item), done: () => (clearTimeout(timer), resolve()) });
       if (cat.meals.length === 1) this.#serve(cat);
+      this.room.wake();
     });
   }
 
@@ -142,6 +145,7 @@ export class CatSystem {
   react(catId, reaction) {
     const cat = this.cats.get(catId);
     if (!cat || cat.act === 'eat' || cat.jumping) return;
+    this.room.wake();
     if (reaction === 'pet') cat.petted();
     else if (cat.asleep || this.still) return; // let it sleep
     else if (reaction === 'toy') {
@@ -156,6 +160,7 @@ export class CatSystem {
   call(x, y) {
     const cat = this.cats.get(this.activeId);
     if (!cat || cat.act === 'eat' || cat.jumping || cat.pause) return;
+    this.room.wake();
     const to = this.#onFloor(x, y);
     if (this.still) Object.assign(cat, to, { on: null, z: 0 });
     else cat.start('come', [...cat.down(), { walk: to, pace: 1.2 }, { pose: 'sit', time: rnd(4, 7) }]);
@@ -176,6 +181,7 @@ export class CatSystem {
 
   #float(img, x, y, vy, left) {
     if (this.fx.length < 40) this.fx.push({ img, x, y, vy, left });
+    this.room.wake();
   }
 
   /** True when every cat is asleep: the room may be drawn at a lower rate. */
@@ -417,14 +423,17 @@ export class CatSystem {
   // -------------------------------------------------------------- drawing
 
   #paint(push) {
-    for (const c of this.list) push(c.on ? c.on.at().y + 0.5 : c.air ? Math.max(c.y, c.air.y, c.air.to.y) + 1 : c.y, (g) => c.paint(g, this.room));
+    for (const c of this.list) {
+      const look = c.look();
+      push(c.on ? c.on.at().y + 0.5 : c.air ? Math.max(c.y, c.air.y, c.air.to.y) + 1 : c.y, (g) => c.paint(g, this.room, look), ...look);
+    }
     push(1e6, (g) => {
       for (const f of this.fx) {
         g.globalAlpha = Math.min(1, f.left * 3);
         g.drawImage(f.img, Math.round(f.x) - 4, Math.round(f.y));
       }
       g.globalAlpha = 1;
-    });
+    }, 'fx', ...this.fx.flatMap((f) => [f.img, Math.round(f.x), Math.round(f.y), Math.min(1, f.left * 3)]));
   }
 
   /** For checks in the console: make every cat do something now. */
